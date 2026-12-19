@@ -1,0 +1,15 @@
+/build/
+/dist/
+/.signing/
+*.keystore
+*.p12
+*.jks
+*.apk
+*.idsig
+*.gguf
+!assets/*.voice.gguf
+!assets/chibi/models/chibi-tts/chibi-runtime/chibi-tts-int4.gguf
+!assets/chibi/models/chibi-yomi/chibi-runtime/chibi-yomi-int4.gguf
+.DS_Store
+# Note: /dist/ above is the build output only. assets/chibi/dist/ is the
+# bundled chibi-runtime WebAssembly and must stay in the repository.
