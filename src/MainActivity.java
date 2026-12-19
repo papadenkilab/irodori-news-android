@@ -3203,6 +3203,22 @@ public final class MainActivity extends Activity {
         playbackServiceStarted = false;
     }
 
+    /** Removes feed placeholders and control characters chibi cannot read. */
+    private static String cleanForChibi(String text) {
+        if (text == null) return "";
+        return text.replaceAll("[\\uFFFC\\uFFFD\\u200B-\\u200D\\uFEFF\\p{Cc}]", " ")
+                .replaceAll(" {2,}", " ").trim();
+    }
+
+    private static boolean hasReadableText(String text) {
+        for (int i = 0; i < text.length();) {
+            int codePoint = text.codePointAt(i);
+            if (Character.isLetterOrDigit(codePoint)) return true;
+            i += Character.charCount(codePoint);
+        }
+        return false;
+    }
+
     private void synthesize() {
         cancelScheduledNextArticle();
         if (stop != null) stop.setText("停止");
@@ -3338,21 +3354,35 @@ public final class MainActivity extends Activity {
                         boolean retryPlain = false;
                         if (chibiVoice) {
                             if (generationCancelled) throw new InterruptedIOException();
-                            ChibiTtsRuntime runtime = chibiRuntime;
-                            if (runtime == null) {
-                                runtime = new ChibiTtsRuntime(
-                                        this, appShell, chibiModelFile, chibiSpeaker);
-                                chibiRuntime = runtime;
+                            String chibiText = cleanForChibi(parts.get(i)[0]);
+                            if (hasReadableText(chibiText)) {
+                                ChibiTtsRuntime runtime = chibiRuntime;
+                                if (runtime == null) {
+                                    runtime = new ChibiTtsRuntime(
+                                            this, appShell, chibiModelFile, chibiSpeaker);
+                                    chibiRuntime = runtime;
+                                }
+                                try {
+                                    ChibiTtsRuntime.Result audio = runtime.speak(chibiText,
+                                            chibiSpeaker,
+                                            useSpeed ? speedValueDouble : 1.0,
+                                            () -> generationCancelled || closed);
+                                    sampleRate = audio.sampleRate;
+                                    output.write(audio.pcm);
+                                    streamChunk(audio.pcm);
+                                    partPcm.write(audio.pcm);
+                                    partSamples = audio.samples;
+                                } catch (IOException error) {
+                                    // A segment of symbols only (e.g. an image
+                                    // placeholder from the feed) has nothing for
+                                    // chibi to read; skip it instead of failing
+                                    // the whole article.
+                                    if (error.getMessage() == null || !error.getMessage()
+                                            .contains("reads Japanese sentences only")) {
+                                        throw error;
+                                    }
+                                }
                             }
-                            ChibiTtsRuntime.Result audio = runtime.speak(parts.get(i)[0],
-                                    chibiSpeaker,
-                                    useSpeed ? speedValueDouble : 1.0,
-                                    () -> generationCancelled || closed);
-                            sampleRate = audio.sampleRate;
-                            output.write(audio.pcm);
-                            streamChunk(audio.pcm);
-                            partPcm.write(audio.pcm);
-                            partSamples = audio.samples;
                             currentSegmentGeneratedEndSamples = segmentStart + partSamples;
                         } else {
                             JSONObject request = new JSONObject().put("type", "synthesize").put("id", id)

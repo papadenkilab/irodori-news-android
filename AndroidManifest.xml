@@ -1,5 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.papadenkilab.irodorinews"
-    android:versionCode="12" android:versionName="0.2.10-preview">
+    android:versionCode="13" android:versionName="0.2.11-preview">
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-sdk android:minSdkVersion="28" android:targetSdkVersion="35" />
     <application android:label="いろどりニュース" android:icon="@mipmap/ic_launcher" android:theme="@android:style/Theme.Material.Light.NoActionBar"

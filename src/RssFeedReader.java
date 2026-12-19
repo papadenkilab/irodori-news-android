@@ -317,6 +317,10 @@ final class RssFeedReader {
         if (value == null) return "";
         String noDangerousBlocks = value.replaceAll("(?is)<(script|style)[^>]*>.*?</\\1>", " ");
         String text = Html.fromHtml(noDangerousBlocks, Html.FROM_HTML_MODE_LEGACY).toString();
-        return text.replace('\u00a0', ' ').replaceAll("[\\t\\r\\n ]+", " ").trim();
+        // Drop image/object placeholders (U+FFFC) and other control
+        // characters; they show as boxes and break speech synthesis.
+        return text.replace('\u00a0', ' ')
+                .replaceAll("[\\uFFFC\\u200B-\\u200D\\uFEFF\\p{Cc}]", " ")
+                .replaceAll("[\\t\\r\\n ]+", " ").trim();
     }
 }

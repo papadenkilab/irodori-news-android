@@ -15,7 +15,7 @@ try {
   speaker = await load(model, { base, cache: false });
   self.postMessage({ type: "ready", sampleRate: speaker.sampleRate, voices: speaker.voices });
 } catch (error) {
-  self.postMessage({ type: "init-error", error: String(error?.stack || error) });
+  self.postMessage({ type: "init-error", error: String(error?.message || error) });
 }
 
 self.onmessage = (event) => {
@@ -41,6 +41,6 @@ self.onmessage = (event) => {
       pcm: pcm.buffer,
     }, [pcm.buffer]);
   } catch (error) {
-    self.postMessage({ type: "speak-error", id: message.id, error: String(error?.stack || error) });
+    self.postMessage({ type: "speak-error", id: message.id, error: String(error?.message || error) });
   }
 };
