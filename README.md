@@ -48,9 +48,9 @@ RSS / Atom の記事と、入力した文章を Android 端末上で音声にし
 
 ## インストール
 
-現時点ではAPKの配布はしておらず、下記の手順でソースからビルドします。パッケージ名は `io.github.papadenkilab.irodorinews` で、元の「いろどり読み上げ」と共存できます。
+[GitHub Releases](https://github.com/papadenkilab/irodori-news-android/releases) のプレビューAPKを使うか、下記の手順でソースからビルドします。パッケージ名は `io.github.papadenkilab.irodorinews` で、元の「いろどり読み上げ」と共存できます。
 
-1. ソースからビルドしてAPKをインストールします（デバッグ署名のAPKです）。
+1. プレビューAPKをインストールします（ARM64用、デバッグ署名です）。
 2. chibi内蔵音声だけなら、そのまま使えます。ニュース画面でRSS URLを追加するか、テキスト画面で文章を入力して「読み上げる」を押してください。
 3. Irodoriの声を使う場合は、設定画面でモデル（MF／PDD-4step／PDD-2step／v5-Small）を選び、URLからダウンロードするか、端末に保存したモデルファイルを取り込みます。ダウンロードはHTTPSのみで、サイズとSHA-256を検証します。途中で切れても途中まで保存して続きから再開します（自動で数回再試行）。取り込み済みモデルは設定画面で削除できます。
 4. 別途学習済みのchibi声は、設定画面の「chibi音声GGUFを取り込む」から登録します。
